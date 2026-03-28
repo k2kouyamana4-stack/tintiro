@@ -60,7 +60,7 @@ async def on_ready():
 
 
 # 🎲 スラッシュコマンド
-@bot.tree.command(name="ロール", description="チンチロでサイコロを振る")
+@bot.tree.command(name="roll", description="チンチロでサイコロを振る")
 async def roll(interaction: discord.Interaction):
     dice = roll_dice()
     result = judge(dice)
