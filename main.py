@@ -1,15 +1,35 @@
+from flask import Flask
+import threading
 import discord
 from discord.ext import commands
 import secrets
 import os
 
+# ======================
+# 🌐 Flask（UptimeRobot用）
+# ======================
+app = Flask(__name__)
+
+@app.route('/')
+def home():
+    return "alive"
+
+def run_web():
+    app.run(host="0.0.0.0", port=8080)
+
+
+# ======================
+# 🤖 Discord Bot
+# ======================
 intents = discord.Intents.default()
 
 bot = commands.Bot(command_prefix="!", intents=intents)
 
+# 🎲 サイコロ
 def roll_dice():
     return sorted([secrets.randbelow(6) + 1 for _ in range(3)])
 
+# 🎯 役判定
 def judge(dice):
     a, b, c = dice
 
@@ -39,6 +59,7 @@ async def on_ready():
     print(f"ログイン成功: {bot.user}")
 
 
+# 🎲 スラッシュコマンド
 @bot.tree.command(name="ロール", description="チンチロでサイコロを振る")
 async def roll(interaction: discord.Interaction):
     dice = roll_dice()
@@ -48,4 +69,10 @@ async def roll(interaction: discord.Interaction):
         f"🎲 出目: {dice}\n🎯 結果: {result}"
     )
 
-bot.run(os.environ["TOKEN"])
+
+# ======================
+# 🚀 同時起動
+# ======================
+if __name__ == "__main__":
+    threading.Thread(target=run_web).start()
+    bot.run(os.environ["TOKEN"])
